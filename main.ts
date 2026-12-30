@@ -27,9 +27,10 @@ const out = Buffer.alloc(n === 0 ? 0 : n + (endsWithLf ? 0 : 1));
 let pos = 0;
 for (let k = starts.length - 1; k >= 0; k--) {
   const start = starts[k];
-  // Line content runs to just before its LF (or to end of file).
-  let end = k + 1 < starts.length ? starts[k + 1] - 1 : n;
-  if (end > start && buf[end - 1] === 10) end--;
+  // Line content runs to just before its LF: the next line's start
+  // minus one, or for the last line the file end (minus its LF).
+  const end =
+    k + 1 < starts.length ? starts[k + 1] - 1 : endsWithLf ? n - 1 : n;
   buf.copy(out, pos, start, end);
   pos += end - start;
   out[pos++] = 10;
